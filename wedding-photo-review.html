@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wedding Photo Review 💍</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, sans-serif;
+    background: #0e0e0e;
+    color: #eee;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    user-select: none;
+  }
+
+  /* ── Header ── */
+  header {
+    background: #181818;
+    border-bottom: 1px solid #2a2a2a;
+    padding: 10px 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-shrink: 0;
+    height: 52px;
+  }
+  header h1 { font-size: 16px; font-weight: 700; color: #fff; letter-spacing: -0.3px; white-space: nowrap; }
+  .folder-name { color: #666; font-size: 12px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  button { border: none; cursor: pointer; font-size: 13px; border-radius: 7px; padding: 7px 14px; transition: all 0.15s; font-family: inherit; }
+  .btn-primary { background: #fff; color: #111; font-weight: 600; }
+  .btn-primary:hover { background: #ddd; }
+  .btn-ghost { background: transparent; border: 1px solid #3a3a3a; color: #bbb; }
+  .btn-ghost:hover { border-color: #666; color: #fff; }
+  .btn-ghost.active { border-color: #aaa; color: #fff; background: rgba(255,255,255,0.07); }
+
+  /* ── Stats bar ── */
+  .stats-bar {
+    background: #141414;
+    border-bottom: 1px solid #2a2a2a;
+    padding: 7px 18px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-shrink: 0;
+    height: 36px;
+  }
+  .stat { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+  .stat-label { color: #555; }
+  .stat-value { color: #ddd; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .stat-value.gold { color: #f59e0b; }
+  .stat-value.blue { color: #60a5fa; }
+
+  .progress-wrap { flex: 1; height: 3px; background: #2a2a2a; border-radius: 2px; overflow: hidden; min-width: 80px; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, #60a5fa, #a78bfa); border-radius: 2px; transition: width 0.4s ease; }
+
+  /* ── Filters ── */
+  .filters {
+    background: #181818;
+    border-bottom: 1px solid #2a2a2a;
+    padding: 0 18px;
+    display: flex;
+    gap: 2px;
+    flex-shrink: 0;
+    height: 40px;
+    align-items: stretch;
+  }
+  .ftab {
+    background: none; border: none; border-bottom: 2px solid transparent;
+    color: #666; padding: 0 14px; font-size: 12px; font-weight: 500;
+    border-radius: 0; cursor: pointer; transition: all 0.15s;
+    display: flex; align-items: center; gap: 6px; height: 100%;
+  }
+  .ftab:hover { color: #bbb; }
+  .ftab.active { color: #fff; border-bottom-color: #fff; }
+  .ftab .badge {
+    background: #2a2a2a; color: #888; border-radius: 20px;
+    padding: 1px 7px; font-size: 11px; font-variant-numeric: tabular-nums;
+  }
+  .ftab.active .badge { background: rgba(255,255,255,0.12); color: #ccc; }
+
+  /* ── Main area ── */
+  .main { flex: 1; overflow: hidden; position: relative; }
+
+  /* ── Empty / splash ── */
+  .splash {
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: center; height: 100%; gap: 14px; color: #444;
+  }
+  .splash .icon { font-size: 56px; }
+  .splash h2 { font-size: 20px; color: #666; font-weight: 600; }
+  .splash p { font-size: 13px; color: #444; text-align: center; max-width: 320px; line-height: 1.6; }
+  .splash kbd { background: #222; border: 1px solid #3a3a3a; border-radius: 4px; padding: 1px 6px; font-size: 11px; color: #888; }
+
+  /* ── Review mode ── */
+  .review-mode { display: flex; flex-direction: column; height: 100%; }
+
+  .photo-stage {
+    flex: 1; display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden; background: #080808;
+  }
+  .photo-stage img {
+    max-width: 100%; max-height: 100%; object-fit: contain;
+    transition: opacity 0.12s; display: block;
+  }
+  .photo-stage img.fading { opacity: 0.15; }
+
+  /* Star badge on photo */
+  .photo-star-badge {
+    position: absolute; top: 14px; right: 14px; font-size: 28px;
+    cursor: pointer; transition: transform 0.15s;
+    filter: drop-shadow(0 2px 6px rgba(0,0,0,0.9));
+    line-height: 1;
+  }
+  .photo-star-badge:hover { transform: scale(1.25); }
+  .photo-star-badge.pop { animation: pop 0.22s ease; }
+  @keyframes pop {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.5); }
+    100% { transform: scale(1); }
+  }
+
+  /* Nav arrows */
+  .arrow {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    background: rgba(0,0,0,0.55); border: 1px solid rgba(255,255,255,0.12);
+    backdrop-filter: blur(6px); color: #fff;
+    width: 42px; height: 42px; border-radius: 50%; font-size: 20px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: all 0.15s;
+  }
+  .arrow:hover { background: rgba(255,255,255,0.15); }
+  .arrow:disabled { opacity: 0.15; cursor: default; pointer-events: none; }
+  .arrow.left { left: 14px; }
+  .arrow.right { right: 14px; }
+
+  /* Controls footer */
+  .review-footer {
+    background: #181818; border-top: 1px solid #2a2a2a;
+    padding: 10px 18px; display: flex; align-items: center;
+    justify-content: space-between; flex-shrink: 0; height: 54px;
+  }
+  .photo-meta { font-size: 12px; color: #555; }
+  .photo-meta strong { color: #bbb; font-weight: 500; max-width: 260px; display: inline-block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
+  .photo-meta .pos { color: #444; margin-left: 4px; }
+
+  .star-pill {
+    background: none; border: 1.5px solid #3a3a3a; color: #777;
+    padding: 7px 18px; border-radius: 24px; font-size: 14px;
+    display: flex; align-items: center; gap: 8px; transition: all 0.2s;
+  }
+  .star-pill:hover { border-color: #f59e0b; color: #f59e0b; }
+  .star-pill.on { border-color: #f59e0b; color: #f59e0b; background: rgba(245,158,11,0.1); }
+
+  .hints { font-size: 11px; color: #444; display: flex; gap: 10px; }
+  .hints kbd { background: #222; border: 1px solid #333; border-radius: 3px; padding: 1px 5px; font-size: 10px; color: #666; font-family: inherit; }
+
+  /* ── Gallery mode ── */
+  .gallery-mode { height: 100%; overflow-y: auto; padding: 14px 16px; }
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 6px;
+  }
+
+  .gitem {
+    position: relative; aspect-ratio: 1; border-radius: 6px; overflow: hidden;
+    cursor: pointer; border: 2px solid transparent; transition: all 0.15s;
+    background: #1c1c1c;
+  }
+  .gitem:hover { border-color: #555; transform: scale(1.03); z-index: 1; }
+  .gitem.is-current { border-color: #60a5fa; box-shadow: 0 0 0 1px #60a5fa22; }
+  .gitem.is-starred { border-color: #f59e0b; }
+  .gitem.is-current.is-starred { border-color: #f59e0b; box-shadow: 0 0 0 1px #f59e0b33; }
+  .gitem img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .gitem .g-star { position: absolute; top: 5px; right: 5px; font-size: 14px; filter: drop-shadow(0 1px 3px rgba(0,0,0,0.9)); }
+  .gitem .g-seen { position: absolute; top: 7px; left: 7px; width: 7px; height: 7px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 4px #4ade8077; }
+  .gitem .g-name {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    background: linear-gradient(transparent, rgba(0,0,0,0.85));
+    padding: 18px 6px 5px; font-size: 10px; color: #bbb;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: #555; }
+
+  /* ── Download progress overlay ── */
+  .dl-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+    backdrop-filter: blur(6px); display: flex; align-items: center;
+    justify-content: center; z-index: 1000; opacity: 0;
+    pointer-events: none; transition: opacity 0.2s;
+  }
+  .dl-overlay.show { opacity: 1; pointer-events: all; }
+  .dl-box {
+    background: #1e1e1e; border: 1px solid #3a3a3a; border-radius: 14px;
+    padding: 32px 40px; text-align: center; min-width: 320px;
+  }
+  .dl-box .dl-icon { font-size: 40px; margin-bottom: 12px; }
+  .dl-box h3 { font-size: 16px; font-weight: 600; color: #fff; margin-bottom: 6px; }
+  .dl-box p { font-size: 13px; color: #666; margin-bottom: 20px; }
+  .dl-progress-wrap { height: 5px; background: #2a2a2a; border-radius: 3px; overflow: hidden; margin-bottom: 10px; }
+  .dl-progress-fill { height: 100%; background: linear-gradient(90deg, #f59e0b, #fbbf24); border-radius: 3px; transition: width 0.2s; }
+  .dl-label { font-size: 12px; color: #555; font-variant-numeric: tabular-nums; }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 70px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: #2a2a2a; border: 1px solid #444; color: #ddd; border-radius: 8px;
+    padding: 8px 16px; font-size: 13px; opacity: 0; pointer-events: none;
+    transition: all 0.2s; white-space: nowrap; z-index: 999;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>💍 Wedding Photos</h1>
+  <span class="folder-name" id="folderName">No folder open</span>
+  <button class="btn-ghost" id="viewBtn" onclick="toggleView()" style="display:none">☰ Gallery</button>
+  <button class="btn-ghost" id="saveBtn" onclick="saveToComputer()" style="display:none" title="Copy all photos to a local folder so they load instantly">💾 Save to Computer</button>
+  <button class="btn-ghost" id="dlBtn" onclick="downloadStarred()" style="display:none">⬇ Download Starred</button>
+  <button class="btn-primary" onclick="openFolder()">Open Folder</button>
+</header>
+
+<div class="stats-bar">
+  <div class="stat"><span class="stat-label">Total</span><span class="stat-value" id="sTotal">—</span></div>
+  <div class="stat"><span class="stat-label">⭐ Starred</span><span class="stat-value gold" id="sStarred">—</span></div>
+  <div class="stat"><span class="stat-label">👁 Reviewed</span><span class="stat-value blue" id="sReviewed">—</span></div>
+  <div class="progress-wrap"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+  <div class="stat"><span class="stat-label">Remaining</span><span class="stat-value" id="sRemaining">—</span></div>
+  <span id="preloadStatus" style="font-size:11px; color:#555; margin-left:4px; transition: opacity 1s;"></span>
+</div>
+
+<div class="filters">
+  <button class="ftab active" onclick="setFilter('all')" id="tabAll">All <span class="badge" id="cAll">0</span></button>
+  <button class="ftab" onclick="setFilter('starred')" id="tabStarred">⭐ Starred <span class="badge" id="cStarred">0</span></button>
+  <button class="ftab" onclick="setFilter('unreviewed')" id="tabUnreviewed">🔵 Not Yet Seen <span class="badge" id="cUnreviewed">0</span></button>
+</div>
+
+<div class="main" id="main">
+  <div class="splash" id="splash">
+    <div class="icon">💍</div>
+    <h2>Your Wedding Photos</h2>
+    <p>Click <strong>Open Folder</strong> above, then navigate through your photos with arrow keys and press <kbd>S</kbd> to star your favorites.</p>
+    <p style="margin-top:6px; font-size:12px;">Progress saves automatically so you can pick up where you left off.</p>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="dl-overlay" id="dlOverlay">
+  <div class="dl-box">
+    <div class="dl-icon">📦</div>
+    <h3 id="dlTitle">Preparing your starred photos…</h3>
+    <p id="dlSub">This may take a moment</p>
+    <div class="dl-progress-wrap"><div class="dl-progress-fill" id="dlFill" style="width:0%"></div></div>
+    <div class="dl-label" id="dlLabel">0 / 0</div>
+  </div>
+</div>
+
+<script>
+// ─────────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────────
+let allFiles = [];
+let filtered = [];
+let cursor = 0;
+let states = {};      // { filename: { starred, reviewed } }
+let filter = 'all';
+let viewMode = 'review';
+let folderHandle = null;
+let storageKey = '';
+let blobCache = {};   // filename → objectURL
+
+// Preloader
+let preloadQueue = [];
+let preloadActive = 0;
+const PRELOAD_CONCURRENCY = 3;  // parallel downloads
+const MAX_CACHE = 120;          // max photos held in RAM (~360–600 MB)
+let preloadTotal = 0;
+let preloadDone = 0;
+let cacheOrder = [];            // insertion order for eviction
+let preloadStopped = false;     // pause flag for save-to-computer
+
+function gs(name) {
+  if (!states[name]) states[name] = { starred: false, reviewed: false };
+  return states[name];
+}
+function persist() {
+  try { localStorage.setItem(storageKey, JSON.stringify(states)); } catch(e) {}
+}
+function hydrate() {
+  try {
+    const s = localStorage.getItem(storageKey);
+    states = s ? JSON.parse(s) : {};
+  } catch(e) { states = {}; }
+}
+
+// ─────────────────────────────────────────────
+// OPEN FOLDER
+// ─────────────────────────────────────────────
+async function openFolder() {
+  if (!window.showDirectoryPicker) {
+    alert('Your browser doesn\'t support folder access.\nPlease use Chrome or Edge.');
+    return;
+  }
+  try {
+    folderHandle = await window.showDirectoryPicker({ mode: 'read' });
+    storageKey = 'wr_' + folderHandle.name;
+    document.getElementById('folderName').textContent = '📁 ' + folderHandle.name;
+    hydrate();
+    await loadPhotos();
+  } catch(e) {
+    if (e.name !== 'AbortError') alert('Could not open folder:\n' + e.message);
+  }
+}
+
+async function loadPhotos() {
+  allFiles = [];
+  blobCache = {};
+  const exts = new Set(['jpg','jpeg','png','webp','gif','avif','tiff','bmp']);
+  let skipped = 0;
+  for await (const entry of folderHandle.values()) {
+    if (entry.kind === 'file') {
+      const ext = entry.name.split('.').pop().toLowerCase();
+      if (exts.has(ext)) allFiles.push(entry);
+      else if (['heic','heif'].includes(ext)) skipped++;
+    }
+  }
+  allFiles.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }));
+
+  applyFilter();
+  updateStats();
+  document.getElementById('viewBtn').style.display = '';
+
+  if (allFiles.length === 0) {
+    showSplash('🤔', 'No supported photos found', 'Make sure the folder contains JPG, PNG, WebP, or similar image files.');
+  } else {
+    cursor = 0;
+    renderView();
+    if (skipped > 0) toast(`ℹ️ ${skipped} HEIC file(s) skipped (not supported by browsers)`);
+    startPreload();
+  }
+}
+
+// ─────────────────────────────────────────────
+// BACKGROUND PRELOADER
+// ─────────────────────────────────────────────
+// Actually read bytes into memory and return a stable blob URL
+async function readIntoBlobURL(fileHandle) {
+  const file = await fileHandle.getFile();
+  const buffer = await file.arrayBuffer();       // ← real download happens here
+  const blob = new Blob([buffer], { type: file.type || 'image/jpeg' });
+  return URL.createObjectURL(blob);
+}
+
+// Store in cache with LRU eviction
+function cacheSet(name, url) {
+  if (blobCache[name]) return; // already cached
+  // Evict oldest entries if over limit
+  while (cacheOrder.length >= MAX_CACHE) {
+    const evict = cacheOrder.shift();
+    if (blobCache[evict]) { URL.revokeObjectURL(blobCache[evict]); delete blobCache[evict]; }
+  }
+  blobCache[name] = url;
+  cacheOrder.push(name);
+}
+
+function startPreload() {
+  preloadStopped = false;
+  preloadQueue = allFiles.map(f => f.name);
+  preloadTotal = allFiles.length;
+  preloadDone = 0;
+  cacheOrder = [];
+  updatePreloadUI();
+  pumpPreload();
+}
+
+function stopPreload() {
+  preloadStopped = true;
+  preloadQueue = [];
+}
+
+// Push names to the FRONT of the queue (for adjacent photos)
+function prioritize(names) {
+  preloadQueue = [
+    ...names.filter(n => !blobCache[n] && !preloadQueue.includes(n) === false),
+    ...preloadQueue.filter(n => !names.includes(n))
+  ];
+  // Deduplicate, keeping first occurrence
+  const seen = new Set();
+  preloadQueue = preloadQueue.filter(n => seen.has(n) ? false : seen.add(n));
+  // Move priority names to front
+  const priority = names.filter(n => !blobCache[n]);
+  preloadQueue = [...priority, ...preloadQueue.filter(n => !priority.includes(n))];
+  pumpPreload();
+}
+
+function pumpPreload() {
+  if (preloadStopped) return;
+  // Skip over already-cached items without counting them again
+  while (preloadQueue.length > 0 && preloadActive < PRELOAD_CONCURRENCY) {
+    if (preloadStopped) return;
+    const name = preloadQueue.shift();
+    if (blobCache[name]) continue;           // already loaded, skip silently
+    if (Object.keys(blobCache).length >= MAX_CACHE) break; // cache full, pause
+    const fh = allFiles.find(f => f.name === name);
+    if (!fh) continue;
+    preloadActive++;
+    preloadOne(fh).finally(() => { preloadActive--; pumpPreload(); });
+  }
+}
+
+async function preloadOne(fh) {
+  try {
+    const url = await readIntoBlobURL(fh);   // ← actually downloads bytes
+    cacheSet(fh.name, url);
+  } catch(e) {}
+  preloadDone++;
+  updatePreloadUI();
+}
+
+function updatePreloadUI() {
+  const el = document.getElementById('preloadStatus');
+  if (!el) return;
+  const cached = Object.keys(blobCache).length;
+  const total = preloadTotal;
+  el.style.opacity = '1';
+  if (cached >= total) {
+    el.textContent = '✓ All photos loaded';
+    el.style.color = '#4ade80';
+    setTimeout(() => { el.style.opacity = '0'; }, 3000);
+  } else if (cached >= MAX_CACHE) {
+    el.textContent = `✓ ${cached} loaded (cache full)`;
+    el.style.color = '#a78bfa';
+  } else {
+    el.style.color = '#888';
+    el.textContent = `⟳ ${cached} / ${total} loaded`;
+  }
+}
+
+// ─────────────────────────────────────────────
+// FILTER
+// ─────────────────────────────────────────────
+function setFilter(f) {
+  const prevName = filtered[cursor]?.name;
+  filter = f;
+  ['all','starred','unreviewed'].forEach(x => {
+    document.getElementById('tab' + x.charAt(0).toUpperCase() + x.slice(1))
+      .classList.toggle('active', x === f);
+  });
+  applyFilter();
+  let idx = filtered.findIndex(file => file.name === prevName);
+  cursor = idx >= 0 ? idx : 0;
+  updateStats();
+  renderView();
+}
+
+function applyFilter() {
+  if (filter === 'all') filtered = [...allFiles];
+  else if (filter === 'starred') filtered = allFiles.filter(f => gs(f.name).starred);
+  else filtered = allFiles.filter(f => !gs(f.name).reviewed);
+}
+
+// ─────────────────────────────────────────────
+// STATS
+// ─────────────────────────────────────────────
+function updateStats() {
+  const total = allFiles.length;
+  const starred = allFiles.filter(f => gs(f.name).starred).length;
+  const reviewed = allFiles.filter(f => gs(f.name).reviewed).length;
+  const remaining = total - reviewed;
+  const pct = total > 0 ? (reviewed / total * 100) : 0;
+
+  document.getElementById('sTotal').textContent = total;
+  document.getElementById('sStarred').textContent = starred;
+  document.getElementById('sReviewed').textContent = reviewed;
+  document.getElementById('sRemaining').textContent = remaining;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('cAll').textContent = total;
+  document.getElementById('cStarred').textContent = starred;
+  document.getElementById('cUnreviewed').textContent = remaining;
+
+  // Show/hide buttons
+  const dlBtn = document.getElementById('dlBtn');
+  if (dlBtn) dlBtn.style.display = starred > 0 ? '' : 'none';
+  const saveBtn = document.getElementById('saveBtn');
+  if (saveBtn) saveBtn.style.display = total > 0 ? '' : 'none';
+}
+
+// ─────────────────────────────────────────────
+// VIEW TOGGLE
+// ─────────────────────────────────────────────
+function toggleView() {
+  viewMode = viewMode === 'review' ? 'gallery' : 'review';
+  document.getElementById('viewBtn').textContent = viewMode === 'review' ? '☰ Gallery' : '▶ Review';
+  renderView();
+}
+
+function renderView() {
+  if (allFiles.length === 0) return;
+  if (viewMode === 'review') buildReview();
+  else buildGallery();
+}
+
+// ─────────────────────────────────────────────
+// REVIEW MODE
+// ─────────────────────────────────────────────
+let activeURL = null;
+
+function buildReview() {
+  const main = document.getElementById('main');
+  main.innerHTML = `
+    <div class="review-mode">
+      <div class="photo-stage" id="stage">
+        <img id="img" src="" alt="">
+        <div class="photo-star-badge" id="badge" onclick="toggleStar()">☆</div>
+        <button class="arrow left" id="btnL" onclick="go(-1)">‹</button>
+        <button class="arrow right" id="btnR" onclick="go(1)">›</button>
+      </div>
+      <div class="review-footer">
+        <div class="photo-meta">
+          <strong id="metaName">—</strong>
+          <span class="pos" id="metaPos"></span>
+        </div>
+        <button class="star-pill" id="starPill" onclick="toggleStar()">
+          <span id="pillIcon">☆</span>
+          <span id="pillText">Star this photo</span>
+        </button>
+        <div class="hints">
+          <span><kbd>←</kbd><kbd>→</kbd> navigate</span>
+          <span><kbd>S</kbd> star</span>
+          <span><kbd>G</kbd> gallery</span>
+        </div>
+      </div>
+    </div>`;
+
+  if (filtered.length === 0) {
+    main.innerHTML = `<div class="splash"><div class="icon">🔍</div><h2>Nothing here</h2><p>No photos match this filter. Try switching tabs above.</p></div>`;
+    return;
+  }
+  loadPhoto();
+}
+
+async function loadPhoto() {
+  const f = filtered[cursor];
+  if (!f) return;
+
+  document.getElementById('metaName').textContent = f.name;
+  document.getElementById('metaPos').textContent = `(${cursor + 1} / ${filtered.length})`;
+
+  const btnL = document.getElementById('btnL');
+  const btnR = document.getElementById('btnR');
+  if (btnL) btnL.disabled = cursor === 0;
+  if (btnR) btnR.disabled = cursor === filtered.length - 1;
+
+  refreshStarUI(gs(f.name).starred);
+
+  // Load image
+  const img = document.getElementById('img');
+  if (!img) return;
+  img.classList.add('fading');
+
+  // Use cache or download now
+  let url = blobCache[f.name];
+  if (!url) {
+    try {
+      url = await readIntoBlobURL(f);        // ← actually downloads bytes
+      cacheSet(f.name, url);
+    } catch(e) {
+      img.classList.remove('fading');
+      return;
+    }
+  }
+
+  img.onload = () => img.classList.remove('fading');
+  img.src = url;
+}
+
+function refreshStarUI(starred) {
+  const badge = document.getElementById('badge');
+  const pill = document.getElementById('starPill');
+  const icon = document.getElementById('pillIcon');
+  const text = document.getElementById('pillText');
+  if (badge) badge.textContent = starred ? '⭐' : '☆';
+  if (pill) pill.classList.toggle('on', starred);
+  if (icon) icon.textContent = starred ? '⭐' : '☆';
+  if (text) text.textContent = starred ? 'Starred ✓' : 'Star this photo';
+}
+
+async function go(dir) {
+  if (!filtered.length) return;
+
+  // Mark current as reviewed
+  const cur = filtered[cursor];
+  if (cur) {
+    const s = gs(cur.name);
+    if (!s.reviewed) {
+      s.reviewed = true;
+      persist();
+      updateStats();
+    }
+  }
+
+  // If filtering unreviewed, the list shrinks as we go
+  if (filter === 'unreviewed') {
+    applyFilter();
+    updateStats();
+    if (filtered.length === 0) {
+      buildReview(); // will show "nothing here"
+      return;
+    }
+    cursor = Math.min(cursor, filtered.length - 1);
+    loadPhoto();
+    return;
+  }
+
+  const next = cursor + dir;
+  if (next < 0 || next >= filtered.length) return;
+  cursor = next;
+
+  // Bump upcoming photos to front of preload queue
+  const ahead = filtered.slice(next + 1, next + 8).map(f => f.name);
+  if (ahead.length) prioritize(ahead);
+
+  loadPhoto();
+}
+
+function toggleStar() {
+  if (!filtered.length) return;
+  const f = filtered[cursor];
+  const s = gs(f.name);
+  s.starred = !s.starred;
+  persist();
+  updateStats();
+  applyFilter();
+  refreshStarUI(s.starred);
+
+  // Animate badge
+  const badge = document.getElementById('badge');
+  if (badge) {
+    badge.classList.remove('pop');
+    void badge.offsetWidth;
+    badge.classList.add('pop');
+  }
+
+  toast(s.starred ? '⭐ Starred!' : 'Unstarred');
+
+  // If in starred filter and we just unstarred, remove from view
+  if (filter === 'starred' && !s.starred) {
+    applyFilter();
+    if (filtered.length === 0) { buildReview(); return; }
+    cursor = Math.min(cursor, filtered.length - 1);
+    loadPhoto();
+  }
+}
+
+// ─────────────────────────────────────────────
+// GALLERY MODE
+// ─────────────────────────────────────────────
+function buildGallery() {
+  const main = document.getElementById('main');
+  if (filtered.length === 0) {
+    main.innerHTML = `<div class="splash"><div class="icon">🔍</div><h2>Nothing here</h2><p>No photos match this filter.</p></div>`;
+    return;
+  }
+
+  main.innerHTML = `<div class="gallery-mode"><div class="gallery-grid" id="ggrid"></div></div>`;
+  const grid = document.getElementById('ggrid');
+
+  filtered.forEach((f, idx) => {
+    const s = gs(f.name);
+    const div = document.createElement('div');
+    div.className = 'gitem' +
+      (idx === cursor ? ' is-current' : '') +
+      (s.starred ? ' is-starred' : '');
+    div.dataset.idx = idx;
+    div.title = f.name;
+    div.onclick = () => jumpTo(idx);
+    div.innerHTML = `
+      <img id="gthumb-${idx}" src="" alt="${f.name}">
+      ${s.reviewed ? '<div class="g-seen"></div>' : ''}
+      ${s.starred ? '<div class="g-star">⭐</div>' : ''}
+      <div class="g-name">${f.name}</div>
+    `;
+    grid.appendChild(div);
+    loadThumb(f.name, f, idx);
+  });
+
+  // Scroll current into view
+  setTimeout(() => {
+    const cur = grid.querySelector('.is-current');
+    if (cur) cur.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }, 80);
+}
+
+async function loadThumb(name, fileHandle, idx) {
+  const img = document.getElementById('gthumb-' + idx);
+  if (!img) return;
+  let url = blobCache[name];
+  if (!url) {
+    try {
+      url = await readIntoBlobURL(fileHandle); // ← actually downloads bytes
+      cacheSet(name, url);
+    } catch(e) { return; }
+  }
+  if (img) img.src = url;
+}
+
+function jumpTo(idx) {
+  // Mark current as reviewed before jumping
+  const cur = filtered[cursor];
+  if (cur) { gs(cur.name).reviewed = true; persist(); updateStats(); }
+  cursor = idx;
+  viewMode = 'review';
+  document.getElementById('viewBtn').textContent = '☰ Gallery';
+  buildReview();
+}
+
+// ─────────────────────────────────────────────
+// KEYBOARD
+// ─────────────────────────────────────────────
+document.addEventListener('keydown', e => {
+  if (!allFiles.length) return;
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+  if (viewMode === 'review') {
+    if (e.key === 'ArrowLeft')  { e.preventDefault(); go(-1); }
+    if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
+    if (e.key === 's' || e.key === 'S') { e.preventDefault(); toggleStar(); }
+    if (e.key === 'g' || e.key === 'G') { e.preventDefault(); toggleView(); }
+  } else {
+    if (e.key === 'g' || e.key === 'G') { e.preventDefault(); toggleView(); }
+    if (e.key === 'Enter') { e.preventDefault(); jumpTo(cursor); }
+  }
+});
+
+// ─────────────────────────────────────────────
+// SAVE ALL TO LOCAL COMPUTER FOLDER
+// ─────────────────────────────────────────────
+async function saveToComputer() {
+  if (!allFiles.length) return;
+
+  // Ask user to pick a parent folder (e.g. their Desktop)
+  let parentHandle;
+  try {
+    parentHandle = await window.showDirectoryPicker({
+      mode: 'readwrite',
+      startIn: 'desktop',
+      id: 'wedding-save-dest',
+    });
+  } catch(e) {
+    if (e.name !== 'AbortError') alert('Could not open destination:\n' + e.message);
+    return;
+  }
+
+  // Create a subfolder with the same name as the source folder
+  let destHandle;
+  try {
+    destHandle = await parentHandle.getDirectoryHandle(folderHandle.name, { create: true });
+  } catch(e) {
+    alert('Could not create destination folder:\n' + e.message);
+    return;
+  }
+
+  // Pause background preloader so we don't double-download
+  stopPreload();
+
+  // Show progress overlay
+  const overlay  = document.getElementById('dlOverlay');
+  const fill     = document.getElementById('dlFill');
+  const label    = document.getElementById('dlLabel');
+  const title    = document.getElementById('dlTitle');
+  const sub      = document.getElementById('dlSub');
+
+  const total = allFiles.length;
+  title.textContent = `Saving ${total} photos to your computer…`;
+  sub.textContent   = `Folder: ${parentHandle.name} / ${folderHandle.name}`;
+  fill.style.width  = '0%';
+  label.textContent = `0 / ${total}`;
+  overlay.classList.add('show');
+
+  // Figure out which files already exist at the destination (skip them)
+  const existing = new Set();
+  try {
+    for await (const entry of destHandle.values()) {
+      if (entry.kind === 'file') existing.add(entry.name);
+    }
+  } catch(e) {}
+
+  let done = 0;
+  const WRITE_CONCURRENCY = 4;
+  let active = 0;
+  let idx = 0;
+
+  await new Promise((resolve) => {
+    function pump() {
+      while (idx < allFiles.length && active < WRITE_CONCURRENCY) {
+        const fh = allFiles[idx++];
+        active++;
+        copyOne(fh, destHandle, existing).finally(() => {
+          done++;
+          active--;
+          const pct = Math.round(done / total * 100);
+          fill.style.width = pct + '%';
+          label.textContent = `${done} / ${total}`;
+          if (done === total) resolve();
+          else pump();
+        });
+      }
+    }
+    pump();
+  });
+
+  overlay.classList.remove('show');
+
+  // Switch source to the local folder and reload
+  folderHandle = destHandle;
+  storageKey   = 'wr_' + destHandle.name;
+  document.getElementById('folderName').textContent = '💻 ' + destHandle.name + ' (local)';
+  blobCache  = {};
+  cacheOrder = [];
+  hydrate();
+
+  // Re-enumerate from the local folder (disk reads now — should be instant)
+  toast('✅ Saved! Now reading from your computer.');
+  await loadPhotos();
+}
+
+async function copyOne(srcFh, destDir, existing) {
+  try {
+    // If already saved, skip the download but still create a blob URL from dest
+    if (existing.has(srcFh.name)) {
+      // File is already there — grab it from dest for the cache
+      const destFh  = await destDir.getFileHandle(srcFh.name);
+      const file    = await destFh.getFile();
+      const buffer  = await file.arrayBuffer();
+      const blob    = new Blob([buffer], { type: file.type || 'image/jpeg' });
+      cacheSet(srcFh.name, URL.createObjectURL(blob));
+      return;
+    }
+    // Download from source (Drive) and write to dest
+    const file    = await srcFh.getFile();
+    const buffer  = await file.arrayBuffer();
+    const blob    = new Blob([buffer], { type: file.type || 'image/jpeg' });
+    const url     = URL.createObjectURL(blob);
+    cacheSet(srcFh.name, url);
+
+    const destFh  = await destDir.getFileHandle(srcFh.name, { create: true });
+    const writer  = await destFh.createWritable();
+    await writer.write(buffer);
+    await writer.close();
+  } catch(e) {
+    console.warn('Failed to copy', srcFh.name, e);
+  }
+}
+
+// ─────────────────────────────────────────────
+// INLINE ZIP WRITER  (stored/level-0, no deps)
+// ─────────────────────────────────────────────
+const ZIP = (() => {
+  // Build CRC-32 lookup table
+  const T = new Uint32Array(256);
+  for (let i = 0; i < 256; i++) {
+    let c = i;
+    for (let j = 0; j < 8; j++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    T[i] = c;
+  }
+  function crc32(data) {
+    let c = 0xFFFFFFFF;
+    for (let i = 0; i < data.length; i++) c = T[(c ^ data[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+  function dt(d) {  // DOS date/time pair
+    return [
+      ((d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1)) & 0xFFFF,
+      (((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate()) & 0xFFFF,
+    ];
+  }
+  const u16 = v => [v & 0xFF, (v >> 8) & 0xFF];
+  const u32 = v => [v & 0xFF, (v >> 8) & 0xFF, (v >> 16) & 0xFF, (v >> 24) & 0xFF];
+
+  function localHeader(name, size, crc, dosdt) {
+    return new Uint8Array([
+      0x50,0x4B,0x03,0x04,  // local file sig
+      20,0,                  // version needed
+      0,0,                   // flags
+      0,0,                   // method: stored
+      ...u16(dosdt[0]),      // mod time
+      ...u16(dosdt[1]),      // mod date
+      ...u32(crc),
+      ...u32(size),          // compressed size
+      ...u32(size),          // uncompressed size
+      ...u16(name.length), 0,0,  // name len, extra len
+      ...name,
+    ]);
+  }
+  function centralEntry(name, size, crc, dosdt, offset) {
+    return new Uint8Array([
+      0x50,0x4B,0x01,0x02,  // central dir sig
+      20,0, 20,0,            // ver made by, ver needed
+      0,0, 0,0,              // flags, method: stored
+      ...u16(dosdt[0]), ...u16(dosdt[1]),
+      ...u32(crc),
+      ...u32(size), ...u32(size),         // comp/uncomp size
+      ...u16(name.length), 0,0, 0,0,      // name/extra/comment len
+      0,0, 0,0, 0,0,0,0,                 // disk, int attr, ext attr
+      ...u32(offset),
+      ...name,
+    ]);
+  }
+  function eocd(count, cdSize, cdOffset) {
+    return new Uint8Array([
+      0x50,0x4B,0x05,0x06,  // EOCD sig
+      0,0, 0,0,              // disk numbers
+      ...u16(count), ...u16(count),
+      ...u32(cdSize), ...u32(cdOffset),
+      0,0,                   // comment length
+    ]);
+  }
+  return { crc32, dt, localHeader, centralEntry, eocd };
+})();
+
+// ─────────────────────────────────────────────
+// DOWNLOAD STARRED AS ZIP
+// ─────────────────────────────────────────────
+async function downloadStarred() {
+  const starredFiles = allFiles.filter(f => gs(f.name).starred);
+  if (starredFiles.length === 0) { toast('No starred photos yet!'); return; }
+
+  // Let user choose where to save
+  let saveHandle;
+  try {
+    saveHandle = await window.showSaveFilePicker({
+      suggestedName: `${folderHandle.name}-starred.zip`,
+      startIn: 'desktop',
+      types: [{ description: 'ZIP archive', accept: { 'application/zip': ['.zip'] } }],
+    });
+  } catch(e) {
+    if (e.name !== 'AbortError') alert('Could not open save dialog:\n' + e.message);
+    return;
+  }
+
+  const overlay = document.getElementById('dlOverlay');
+  const fill    = document.getElementById('dlFill');
+  const label   = document.getElementById('dlLabel');
+  const title   = document.getElementById('dlTitle');
+  const sub     = document.getElementById('dlSub');
+  const total   = starredFiles.length;
+
+  title.textContent = `Saving ${total} starred photo${total > 1 ? 's' : ''} to ZIP…`;
+  sub.textContent   = 'Writing directly to disk';
+  fill.style.width  = '0%';
+  label.textContent = `0 / ${total}`;
+  overlay.classList.add('show');
+
+  let writable;
+  try {
+    writable = await saveHandle.createWritable();
+    const enc = new TextEncoder();
+    const entries = [];
+    let offset = 0;
+    const dosdt = ZIP.dt(new Date());
+
+    for (let i = 0; i < starredFiles.length; i++) {
+      const fh = starredFiles[i];
+
+      // Use cached bytes if available, otherwise read fresh
+      let buf;
+      if (blobCache[fh.name]) {
+        const resp = await fetch(blobCache[fh.name]);
+        buf = new Uint8Array(await resp.arrayBuffer());
+      } else {
+        const file = await fh.getFile();
+        buf = new Uint8Array(await file.arrayBuffer());
+      }
+
+      const name = enc.encode(fh.name);
+      const crc  = ZIP.crc32(buf);
+      const lh   = ZIP.localHeader(name, buf.length, crc, dosdt);
+
+      await writable.write(lh);
+      await writable.write(buf);
+      entries.push({ name, size: buf.length, crc, dosdt, offset });
+      offset += lh.length + buf.length;
+
+      fill.style.width  = Math.round((i + 1) / total * 100) + '%';
+      label.textContent = `${i + 1} / ${total}`;
+    }
+
+    // Write central directory
+    let cdSize = 0;
+    for (const e of entries) {
+      const cd = ZIP.centralEntry(e.name, e.size, e.crc, e.dosdt, e.offset);
+      await writable.write(cd);
+      cdSize += cd.length;
+    }
+    await writable.write(ZIP.eocd(entries.length, cdSize, offset));
+    await writable.close();
+
+    overlay.classList.remove('show');
+    toast(`✅ Saved ${total} starred photos!`);
+  } catch(e) {
+    overlay.classList.remove('show');
+    try { await writable?.abort(); } catch(_) {}
+    alert('ZIP failed:\n' + e.message);
+  }
+}
+
+// ─────────────────────────────────────────────
+// HELPERS
+// ─────────────────────────────────────────────
+function showSplash(icon, title, msg) {
+  document.getElementById('main').innerHTML = `
+    <div class="splash">
+      <div class="icon">${icon}</div>
+      <h2>${title}</h2>
+      <p>${msg}</p>
+    </div>`;
+}
+
+let toastTimer;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
+}
+</script>
+</body>
+</html>
